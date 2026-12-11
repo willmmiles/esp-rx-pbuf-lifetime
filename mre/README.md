@@ -34,7 +34,7 @@ python run_teardown_test.py esp32c3 /dev/ttyACM0 --size 1200
 
 The first argument is the PlatformIO env (chip, plus `_noguard` for the stock build). With an `idf.py` build, pass the chip and `--elf build/rx_pbuf_teardown_mre.elf`. If the board panics, fault addresses are decoded against the firmware ELF and the chip's ROM ELF. That needs the target's `addr2line` and `nm` on `PATH` or `--toolchain-dir`, and the ROM ELFs from `$ESP_ROM_ELF_DIR` or PlatformIO's `tool-esp-rom-elfs`.
 
-Expected result: the stock build survives phase A1 and crashes in phase B1 on the chips listed above (confirmed on C3 and C5, see below). With the component, all phases survive with heap integrity `ok`, and phase B reports direct releases (`direct_rel`) for the buffers freed while the driver was down.
+Expected result: the stock build survives phase A1 and crashes in phase B1 on the chips listed above (confirmed on C3 and C5, see below). With the component, all phases survive with heap integrity `ok`, and phase B reports direct releases (`direct_rel`) for the buffers freed while the driver was down. The runner exits with status 0 only if every phase survived with data queued; a phase in which no datagrams were queued is reported as inconclusive.
 
 ## Verified so far
 

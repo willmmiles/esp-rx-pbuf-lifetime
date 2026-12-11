@@ -135,7 +135,7 @@ void app_main(void)
 {
   esp_chip_info_t ci;
   esp_chip_info(&ci);
-  printf("TEARDOWN-TEST idf=%s model=%d rev=%d\n", esp_get_idf_version(), ci.model, ci.revision);
+  printf("TEARDOWN-TEST idf=%s model=%d rev=%d cycles=%d\n", esp_get_idf_version(), ci.model, ci.revision, CYCLES);
 
   ESP_ERROR_CHECK(nvs_flash_init());
   ESP_ERROR_CHECK(esp_netif_init());

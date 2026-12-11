@@ -113,7 +113,7 @@ def main():
         ser.dtr = False; ser.rts = True; time.sleep(0.2); ser.rts = False
 
     sender, result, panic, panic_lines, deadline = None, {}, False, [], time.time() + a.timeout
-    armed, closing, survived, done = False, None, [], False
+    armed, closing, survived, done, cycles, no_data = False, None, [], False, None, []
     buf = b""
     while time.time() < deadline:
         buf += ser.read(4096)
@@ -127,6 +127,12 @@ def main():
                 print(f"[phase {m.group(1)}] board at {m.group(2)}, sending {a.size} B @ {a.rate:g} Hz")
             if line.startswith("QUEUED") and sender:
                 sender.stop_evt.set(); print(f"  {line}  (sent {sender.count})"); sender = None
+            m = re.match(r"QUEUED phase=(\w+) data=NO", line)
+            if m:
+                no_data.append(m.group(1))   # nothing was queued: the phase tests nothing
+            m = re.match(r"TEARDOWN-TEST .*cycles=(\d+)", line)
+            if m:
+                cycles = int(m.group(1))
             if line.startswith(("TEARDOWN-TEST", "DEINIT", "REINIT", "CLOSE")):
                 print(f"  {line}")
             m = re.match(r"CLOSE phase=(\w+)", line)
@@ -148,7 +154,8 @@ def main():
         sender.stop_evt.set()
     corrupt = [ph for ph, st in survived if "integrity=CORRUPT" in st]
     verdict = ("CRASHED in phase " + str(closing)) if panic else ("HEAP CORRUPT in " + ",".join(corrupt)) if corrupt \
-        else "all phases survived" if done and survived else "incomplete (timeout)"
+        else "incomplete (timeout)" if not done or cycles is None or len(survived) != 2 * cycles \
+        else ("INCONCLUSIVE: no data queued in " + ",".join(no_data)) if no_data else "all phases survived"
     print(f"\nRESULT {a.env} size={a.size}: {verdict}  "
           f"(A = free after re-init, B = free while driver down; survived {len(survived)} phases)")
     for ph, st in survived:
@@ -161,7 +168,8 @@ def main():
         for d in decode(a.env, panic_lines, elf):
             print("   " + d)
     print(f"log: {log.name}")
+    return 0 if verdict == "all phases survived" else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

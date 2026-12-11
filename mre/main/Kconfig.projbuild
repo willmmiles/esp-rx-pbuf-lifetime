@@ -1,0 +1,21 @@
+menu "RX pbuf teardown MRE"
+
+    config MRE_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+
+    config MRE_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+
+    config MRE_WIFI_BSSID
+        string "AP BSSID (aa:bb:cc:dd:ee:ff), optional"
+        default ""
+        help
+            Pin the station to one access point, so every cycle reconnects to the same AP.
+
+    config MRE_CYCLES
+        int "Cycles (each runs phase A then phase B)"
+        default 5
+
+endmenu

@@ -1,6 +1,24 @@
 # esp-rx-pbuf-lifetime
 
-Keeps lwIP-held RX packets safe to free after their network interface is destroyed or the Wi-Fi driver is shut down, on ESP-IDF 5.0 and later.
+Keeps lwIP-held RX packets safe to free after their network interface is destroyed or the Wi-Fi driver is shut down, on ESP-IDF 5.x and later. Works as a PlatformIO library (Arduino or ESP-IDF framework) or as an ESP-IDF component, with no code changes in the application.
+
+`mre/` is a minimal ESP-IDF project that reproduces the Wi-Fi driver crash and shows the fix; see [mre/README.md](mre/README.md).
+
+## Usage
+
+**PlatformIO:** add the repository to `lib_deps`, pinned to a commit:
+
+```ini
+lib_deps = https://github.com/willmmiles/esp-rx-pbuf-lifetime.git#<commit>
+```
+
+**ESP-IDF:** add the repository directory to `EXTRA_COMPONENT_DIRS` in the project's top-level `CMakeLists.txt`, before `project()`:
+
+```cmake
+list(APPEND EXTRA_COMPONENT_DIRS "path/to/esp-rx-pbuf-lifetime")
+```
+
+Nothing needs to be called. Optional counters are declared in `include/rx_pbuf_lifetime.h`.
 
 ## Background
 
@@ -16,10 +34,17 @@ Everything is done with linker `--wrap`; nothing needs to be called.
 - **`netif_rx_pbuf.c`** backports the upstream fix for IDF < 6.2 (on later versions its wrappers pass straight through). `esp_netif_t` is opaque outside esp_netif, so a small table keyed by netif shadows each netif's RX free callback and driver handle. It is kept up to date by wrapping every public function that sets them: `esp_netif_new()` (driver config passed inline), `esp_netif_attach()` (handle only) and `esp_netif_set_driver_config()`. `esp_pbuf_allocate()` copies them into each pbuf, so the pbuf no longer needs the netif. `esp_netif_destroy()` removes the table entry.
 - **`wifi_rx_release.c`** handles the Wi-Fi driver. It assumes that every Wi-Fi RX buffer lent to lwIP is a heap allocation, which the driver's own release frees after some bookkeeping (consistent with the MRE; not confirmed by Espressif). Wi-Fi RX pbufs record the driver "generation" they came from (bumped by each `esp_wifi_init()`). A pbuf is released through the driver only while the driver is up and of the same generation; otherwise the buffer is freed directly, since the bookkeeping it belonged to no longer exists. `esp_wifi_deinit()` waits for any release already in progress before the driver is torn down.
 
-`rx_pbuf_lifetime.py` chooses what to build: the Wi-Fi layer only on chips with native Wi-Fi (not ESP32-P4, whose Wi-Fi goes through `esp_wifi_remote`). It adds the wraps to the library's own build environment, so they reach the firmware link only when the library is actually used.
+The build chooses what to compile: the Wi-Fi layer only on chips with native Wi-Fi (not ESP32-P4, whose Wi-Fi goes through `esp_wifi_remote`). There are two build descriptions to keep in step:
+
+- `CMakeLists.txt` (ESP-IDF component): adds the wraps as interface link options of the component, which is linked whole (`WHOLE_ARCHIVE`).
+- `library.json` + `rx_pbuf_lifetime.py` (PlatformIO): the script adds the wraps to the library's own build environment, so they reach the firmware link only when the library is actually used.
 
 ## Limitations
 
 - The table holds 8 netifs (Wi-Fi ones included). An unrecorded netif keeps upstream behaviour, except Wi-Fi interfaces on chips with the Wi-Fi layer, which do not depend on the table.
 - Wi-Fi interfaces are recognised by their lwIP names (`st`, `ap`, `na`, set by `wlanif_init_sta/ap/nan`).
 - If `esp_wifi_deinit()` fails, buffers released during the attempt bypass the driver's bookkeeping. For `ESP_ERR_WIFI_NOT_STOPPED` (returned before anything is torn down) the driver is still up and the skew lasts until it is deinitialised and initialised again. For any other error the driver is treated as down: the IDF can return an error after the driver is already gone, and a buffer released into a dead driver crashes, while one freed directly only skews the bookkeeping until the next `esp_wifi_init()` resets it.
+
+## License
+
+Apache License 2.0, as ESP-IDF (layer 1 follows esp-idf 4179c6b72f).

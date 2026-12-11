@@ -4,7 +4,8 @@
  * Applies to every ESP-IDF version, including 6.2. Built only for targets with native Wi-Fi.
  *
  * Releasing a Wi-Fi RX buffer between esp_wifi_deinit() and the next esp_wifi_init() faults on
- * ESP32-S3 and the RISC-V parts (seen on C3 and C5 hardware, IDF 5.5 and 6.2): the backtrace
+ * the chips whose ROM linker scripts provide ppRecycleRxPkt(): ESP32-S3, C2, C3, C5, C6, C61 and
+ * (IDF 6.2) S31. Seen on hardware on C3 (IDF 5.5 and 6.2) and C5 (IDF 6.2): the backtrace
  * ends in the mask-ROM ppRecycleRxPkt(), with a load access fault at MTVAL 0x130 on RISC-V, i.e.
  * through a NULL pointer. Our best guess is that the ROM code reaches the driver through state
  * that esp_wifi_deinit() has freed (the ROM linker scripts list a pp_wdev_funcs table for these

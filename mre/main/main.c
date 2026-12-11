@@ -12,7 +12,7 @@
 // sdkconfig.defaults enables (CONFIG_RX_PBUF_LIFETIME_STATS). The symbol is weak: without the
 // component they read 0 and guard=no.
 // close() drains the socket's recvmbox: pbuf_free -> esp_pbuf_free -> wifi_free ->
-// esp_wifi_internal_free_rx_buffer -> ppRecycleRxPkt. On S3/C3/C5/C6 that is the ROM copy, which
+// esp_wifi_internal_free_rx_buffer -> ppRecycleRxPkt. On S3/C2/C3/C5/C6/C61/S31 that is the ROM copy, which
 // faults through a NULL pointer once esp_wifi_deinit() has run (expected fault in phase B).
 // The host side (run_teardown_test.py) sends the UDP packets and records the outcome.
 //

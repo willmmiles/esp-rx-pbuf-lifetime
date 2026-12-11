@@ -18,7 +18,9 @@ lib_deps = https://github.com/willmmiles/esp-rx-pbuf-lifetime.git#<commit>
 list(APPEND EXTRA_COMPONENT_DIRS "path/to/esp-rx-pbuf-lifetime")
 ```
 
-Nothing needs to be called. Optional counters are declared in `include/rx_pbuf_lifetime.h`.
+Nothing needs to be called.
+
+Release counters for testing are available as an option, declared in `include/rx_pbuf_lifetime.h`. They are off by default. To build them, enable `CONFIG_RX_PBUF_LIFETIME_STATS` in menuconfig (ESP-IDF component), or add `-D RX_PBUF_LIFETIME_STATS` to `build_flags` (PlatformIO).
 
 ## Background
 

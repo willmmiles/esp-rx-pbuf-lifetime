@@ -44,7 +44,9 @@
 static atomic_uint s_generation;   // bumped on every successful esp_wifi_init()
 static atomic_bool s_driver_up;
 static atomic_int  s_inflight;     // driver releases currently in progress
+#ifdef RX_PBUF_LIFETIME_STATS
 static atomic_uint s_n_driver, s_n_direct;
+#endif
 
 typedef struct {
   struct pbuf_custom p;            // must be first
@@ -58,10 +60,10 @@ static void wifi_rx_pbuf_free(struct pbuf *pbuf)
   atomic_fetch_add(&s_inflight, 1);
   if (atomic_load(&s_driver_up) && w->generation == atomic_load(&s_generation)) {
     esp_wifi_internal_free_rx_buffer(w->eb);
-    atomic_fetch_add(&s_n_driver, 1);
+    RX_PBUF_STAT(atomic_fetch_add(&s_n_driver, 1));
   } else {
     free(w->eb);
-    atomic_fetch_add(&s_n_direct, 1);
+    RX_PBUF_STAT(atomic_fetch_add(&s_n_direct, 1));
   }
   atomic_fetch_sub(&s_inflight, 1);
   mem_free(w);
@@ -120,8 +122,10 @@ esp_err_t __wrap_esp_wifi_deinit(void)
   return err;
 }
 
+#ifdef RX_PBUF_LIFETIME_STATS
 void rx_pbuf_lifetime_get_wifi_stats(uint32_t *driver_releases, uint32_t *direct_releases)
 {
   if (driver_releases) *driver_releases = atomic_load(&s_n_driver);
   if (direct_releases) *direct_releases = atomic_load(&s_n_direct);
 }
+#endif

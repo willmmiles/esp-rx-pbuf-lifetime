@@ -1,0 +1,10 @@
+menu "RX pbuf lifetime"
+
+    config RX_PBUF_LIFETIME_STATS
+        bool "Release counters"
+        default n
+        help
+            Count RX buffer releases, readable with rx_pbuf_lifetime_get_wifi_stats() and
+            rx_pbuf_lifetime_get_netif_stats(). For testing; the fix does not need them.
+
+endmenu

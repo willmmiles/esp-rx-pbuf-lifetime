@@ -52,7 +52,9 @@ typedef struct {
 static netif_rec_t s_recs[RX_PBUF_MAX_NETIFS];
 static int s_last = -1;                              // last lookup hit (one compare in the common case)
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
+#ifdef RX_PBUF_LIFETIME_STATS
 static uint32_t s_n_captured, s_n_unknown;
+#endif
 
 typedef struct {
   struct pbuf_custom p;                              // must be first
@@ -97,10 +99,10 @@ struct pbuf *__wrap_esp_pbuf_allocate(esp_netif_t *esp_netif, void *buffer, size
       q->free_fn = fn; q->handle = handle; q->l2_buf = l2_buff;
       struct pbuf *p = pbuf_alloced_custom(PBUF_RAW, len, PBUF_REF, &q->p, buffer, len);
       if (!p) mem_free(q);
-      else s_n_captured++;
+      else RX_PBUF_STAT(s_n_captured++);
       return p;
     }
-    s_n_unknown++;
+    RX_PBUF_STAT(s_n_unknown++);
   }
   return __real_esp_pbuf_allocate(esp_netif, buffer, len, l2_buff);
 }
@@ -177,8 +179,10 @@ void __wrap_esp_netif_destroy(esp_netif_t *esp_netif)
   __real_esp_netif_destroy(esp_netif);   // pbufs already allocated keep their own copy of the callback
 }
 
+#ifdef RX_PBUF_LIFETIME_STATS
 void rx_pbuf_lifetime_get_netif_stats(uint32_t *captured, uint32_t *unknown_netif)
 {
   if (captured) *captured = s_n_captured;
   if (unknown_netif) *unknown_netif = s_n_unknown;
 }
+#endif

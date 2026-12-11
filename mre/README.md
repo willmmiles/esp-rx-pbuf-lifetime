@@ -12,7 +12,7 @@ One boot runs `CONFIG_MRE_CYCLES` cycles of two phases. Each phase:
 4. Frees the queued pbufs with `close()`:
    - **Phase A (control):** after `esp_wifi_init()`/`esp_wifi_start()` again.
    - **Phase B (test):** while the driver is still deinitialised.
-5. Prints `SURVIVED` with the free heap, a heap integrity check and the component's release counters.
+5. Prints `SURVIVED` with the free heap, a heap integrity check and the component's release counters (enabled in `sdkconfig.defaults`).
 
 In phase B, `close()` drains the mailbox: `pbuf_free()` → `esp_pbuf_free()` → the Wi-Fi driver's RX free callback → `esp_wifi_internal_free_rx_buffer()` → `ppRecycleRxPkt()`. On ESP32-S3, C3, C5 and C6 that is the mask-ROM copy, and the call faults through a NULL pointer (on RISC-V a load access fault with `MTVAL` 0x130), presumably because it reaches driver state that `esp_wifi_deinit()` has freed. ESP32 and ESP32-S2 take `ppRecycleRxPkt()` from the Wi-Fi library instead of ROM and do not fault.
 

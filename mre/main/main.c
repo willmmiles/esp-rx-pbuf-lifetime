@@ -8,8 +8,9 @@
 //   phase A (control): esp_wifi_init()/start again, THEN close(socket)
 //   phase B (test)   : close(socket) while the driver is deinitialised
 //   -> print "SURVIVED phase=<P> heap=<free> min=<min> integrity=<ok|CORRUPT> driver_rel=<n> direct_rel=<n>".
-// The *_rel counters come from the esp-rx-pbuf-lifetime component when it is linked (weak
-// symbol); without it they read 0 and guard=no.
+// The *_rel counters come from the esp-rx-pbuf-lifetime component's optional stats, which
+// sdkconfig.defaults enables (CONFIG_RX_PBUF_LIFETIME_STATS). The symbol is weak: without the
+// component they read 0 and guard=no.
 // close() drains the socket's recvmbox: pbuf_free -> esp_pbuf_free -> wifi_free ->
 // esp_wifi_internal_free_rx_buffer -> ppRecycleRxPkt. On S3/C3/C5/C6 that is the ROM copy, which
 // faults through a NULL pointer once esp_wifi_deinit() has run (expected fault in phase B).

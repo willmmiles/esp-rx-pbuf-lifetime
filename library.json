@@ -1,8 +1,19 @@
 {
   "name": "esp-rx-pbuf-lifetime",
+  "version": "1.0.0",
   "description": "Keeps lwIP-held RX pbufs safe to free after their esp_netif is destroyed and while the Wi-Fi driver is deinitialised (ESP-IDF >= 5.0)",
-  "platforms": ["espressif32"],
-  "frameworks": ["arduino", "espidf"],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/willmmiles/esp-rx-pbuf-lifetime.git"
+  },
+  "platforms": [
+    "espressif32"
+  ],
+  "frameworks": [
+    "arduino",
+    "espidf"
+  ],
   "build": {
     "libArchive": false,
     "includeDir": "include",

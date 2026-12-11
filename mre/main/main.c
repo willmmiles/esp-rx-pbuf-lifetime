@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Will Miles
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 //
 // Does freeing a Wi-Fi RX pbuf while the Wi-Fi driver is deinitialised crash?
 //

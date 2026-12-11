@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Will Miles
+# SPDX-License-Identifier: Apache-2.0
 """Host side of the Wi-Fi teardown / late RX pbuf free test.
 
 Usage (any python with pyserial, e.g. PlatformIO's or ESP-IDF's):

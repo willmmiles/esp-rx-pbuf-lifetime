@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Will Miles
+# SPDX-License-Identifier: Apache-2.0
 # esp-rx-pbuf-lifetime build hook.
 #  - Layer 1 (netif_rx_pbuf.c): every target. Wraps esp_pbuf_allocate, esp_netif_new,
 #    esp_netif_attach, esp_netif_set_driver_config and esp_netif_destroy.

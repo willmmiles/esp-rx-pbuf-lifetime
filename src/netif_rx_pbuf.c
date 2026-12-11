@@ -1,4 +1,9 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Will Miles
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/*
  * esp-rx-pbuf-lifetime, layer 1: RX pbufs must not depend on their esp_netif staying alive.
  *
  * With zero-copy RX (CONFIG_LWIP_L2_TO_L3_COPY=n, the default), drivers hand lwIP their own RX
@@ -7,10 +12,11 @@
  * esp_netif_free_rx_buffer(esp_netif, ...). A pbuf that is still queued (socket receive
  * mailbox, TCP out-of-sequence queue, ...) when the netif is destroyed (arduino-esp32 v3
  * WiFi.mode(WIFI_OFF) / ETH.end(), esp_netif_destroy_default_wifi(), ...) therefore calls
- * through freed memory when it is finally freed: wled/WLED#6026, crash in esp_pbuf_free().
+ * through freed memory when it is finally freed (crash in esp_pbuf_free(); first reported in
+ * https://github.com/wled/WLED/pull/6026).
  *
  * This is a backport of esp-idf 4179c6b72f ("esp_netif: retain pbuf RX free callback",
- * release/v6.2): the driver's RX free callback and handle are captured into the pbuf at
+ * ESP-IDF 6.2): the driver's RX free callback and handle are captured into the pbuf at
  * allocation time. esp_netif_t is opaque outside esp_netif, so the table below shadows the
  * netif's driver_free_rx_buffer and driver_handle fields by wrapping every public entry point
  * that writes them: esp_netif_new() (inline cfg->driver), esp_netif_attach() (handle only) and
@@ -23,7 +29,7 @@
  *
  * Link with: -Wl,--wrap=esp_pbuf_allocate -Wl,--wrap=esp_netif_new -Wl,--wrap=esp_netif_attach
  *            -Wl,--wrap=esp_netif_set_driver_config -Wl,--wrap=esp_netif_destroy
- *            (added by rx_pbuf_lifetime.py)
+ *            (added by CMakeLists.txt or rx_pbuf_lifetime.py)
  */
 #include <string.h>
 #include "esp_idf_version.h"

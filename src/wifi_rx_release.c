@@ -1,4 +1,9 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Will Miles
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/*
  * esp-rx-pbuf-lifetime, layer 2: Wi-Fi RX buffers must be releasable while the Wi-Fi driver is down.
  *
  * Applies to every ESP-IDF version, including 6.2. Built only for targets with native Wi-Fi.
@@ -25,7 +30,8 @@
  * esp_wifi_init()/esp_wifi_deinit() are wrapped to track the generation; deinit waits for any
  * driver release already in progress before the driver is torn down.
  *
- * Link with: -Wl,--wrap=esp_wifi_init -Wl,--wrap=esp_wifi_deinit   (added by rx_pbuf_lifetime.py)
+ * Link with: -Wl,--wrap=esp_wifi_init -Wl,--wrap=esp_wifi_deinit
+ *            (added by CMakeLists.txt or rx_pbuf_lifetime.py)
  */
 #include <stdatomic.h>
 #include <stdbool.h>

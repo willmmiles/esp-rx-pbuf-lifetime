@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Will Miles
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 // Internal interface between the two layers of esp-rx-pbuf-lifetime. Not part of the public API.
 #pragma once
 #include <stdbool.h>

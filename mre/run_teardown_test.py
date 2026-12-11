@@ -111,7 +111,7 @@ def main():
         ser.dtr = False; ser.rts = True; time.sleep(0.2); ser.rts = False
 
     sender, result, panic, panic_lines, deadline = None, {}, False, [], time.time() + a.timeout
-    armed, closing, survived = False, None, []
+    armed, closing, survived, done = False, None, [], False
     buf = b""
     while time.time() < deadline:
         buf += ser.read(4096)
@@ -141,12 +141,12 @@ def main():
                     print(f"  PANIC: {line}")
                 panic_lines.append(line)
             if line.startswith("DONE"):
-                deadline = time.time()
+                done = True; deadline = time.time()
     if sender:
         sender.stop_evt.set()
     corrupt = [ph for ph, st in survived if "integrity=CORRUPT" in st]
     verdict = ("CRASHED in phase " + str(closing)) if panic else ("HEAP CORRUPT in " + ",".join(corrupt)) if corrupt \
-        else "all phases survived" if survived and survived[-1][0].startswith("B") else "incomplete (timeout)"
+        else "all phases survived" if done and survived else "incomplete (timeout)"
     print(f"\nRESULT {a.env} size={a.size}: {verdict}  "
           f"(A = free after re-init, B = free while driver down; survived {len(survived)} phases)")
     for ph, st in survived:
